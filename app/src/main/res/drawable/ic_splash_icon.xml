@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered inside ~56dp circular splash mask safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,29 H70 A9,9 0 0 1 79,38 V66 L66,79 H38 A9,9 0 0 1 29,70 V38 A9,9 0 0 1 38,29 Z" />
+    <path
+        android:fillColor="#D4D4D8"
+        android:pathData="M66,70 Q66,66 70,66 L79,66 L66,79 Z" />
+    <path
+        android:pathData="M40,50 V57"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+    <path
+        android:pathData="M47,44 V63"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+    <path
+        android:pathData="M54,39 V68"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+    <path
+        android:pathData="M61,46 V61"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+    <path
+        android:pathData="M68,50 V57"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+</vector>

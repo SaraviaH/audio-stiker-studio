@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sticker silhouette with bottom-right peel corner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,27 H71 A10,10 0 0 1 81,37 V67 L67,81 H37 A10,10 0 0 1 27,71 V37 A10,10 0 0 1 37,27 Z" />
+    <path
+        android:fillColor="#D4D4D8"
+        android:pathData="M67,71 Q67,67 71,67 L81,67 L67,81 Z" />
+    <!-- 5 audio waveform bars -->
+    <path
+        android:pathData="M39,49 V57"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M46.5,42.5 V63.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M54,37.5 V68.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M61.5,44.5 V61.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M69,49 V57"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+</vector>

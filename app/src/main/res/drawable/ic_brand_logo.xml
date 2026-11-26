@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Dark rounded badge -->
+    <path
+        android:fillColor="#18181B"
+        android:pathData="M22,2 H74 A20,20 0 0 1 94,22 V74 A20,20 0 0 1 74,94 H22 A20,20 0 0 1 2,74 V22 A20,20 0 0 1 22,2 Z"
+        android:strokeColor="#2E2E36"
+        android:strokeWidth="2" />
+    <!-- Sticker with peeled corner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,21 H65 A10,10 0 0 1 75,31 V61 L61,75 H31 A10,10 0 0 1 21,65 V31 A10,10 0 0 1 31,21 Z" />
+    <path
+        android:fillColor="#D4D4D8"
+        android:pathData="M61,65 Q61,61 65,61 L75,61 L61,75 Z" />
+    <!-- 5 audio waveform bars -->
+    <path
+        android:pathData="M33,43 V51"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M40.5,36.5 V57.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M48,31.5 V62.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M55.5,38.5 V55.5"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M63,43 V51"
+        android:strokeColor="#111113"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+</vector>

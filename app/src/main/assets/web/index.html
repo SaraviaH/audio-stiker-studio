@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Audio Sticker Studio</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("wa_studio_theme");
+        const theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 96 96" aria-hidden="true">
+        <rect x="2" y="2" width="92" height="92" rx="22" fill="#18181B" stroke="#32323A" stroke-width="2" />
+        <path d="M31 21 H65 A10 10 0 0 1 75 31 V61 L61 75 H31 A10 10 0 0 1 21 65 V31 A10 10 0 0 1 31 21 Z" fill="#FFFFFF" />
+        <path d="M61 65 Q61 61 65 61 L75 61 L61 75 Z" fill="#D4D4D8" />
+        <path d="M33 43 V51 M40.5 36.5 V57.5 M48 31.5 V62.5 M55.5 38.5 V55.5 M63 43 V51"
+              stroke="#111113" stroke-width="4.2" stroke-linecap="round" fill="none" />
+      </svg>
+      <div class="brand-title-wrap">
+        <h1>Audio Sticker Studio</h1>
+        <span id="editionBadge" class="edition-badge hidden">V2</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="status-chip" id="waStatusBox" title="Abrir vinculación local de WhatsApp">
+        <span class="dot off" id="waDot"></span>
+        <span id="waStatusText">WhatsApp: Desconectado</span>
+      </button>
+      <button type="button" class="theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema claro u oscuro">
+        <span id="themeToggleIcon" aria-hidden="true"></span>
+        <span id="themeToggleLabel">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones principales">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="tab-video">Video</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-outputs">Mis creaciones</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-wa">WhatsApp</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: VIDEO -->
+    <section id="tab-video" class="panel active" role="tabpanel">
+      <div class="grid-editor">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Video</h2>
+            <span class="pill" id="vMaxDurPill">Máx. 20.0 s</span>
+          </div>
+
+          <label class="dropzone" id="vDropzone">
+            <input type="file" id="vFileInput" accept="video/*,.mp4,.mov,.webm,.mkv" hidden />
+            <span class="dz-title">Seleccionar video</span>
+            <span class="dz-sub">MP4, MOV, WebM o MKV</span>
+          </label>
+          <div id="vFileMeta" class="file-meta hidden"></div>
+
+          <div class="preview-stage" id="vPreviewStage">
+            <video id="vPlayer" playsinline preload="auto" class="hidden"></video>
+            <div class="placeholder" id="vPlaceholder">Vista previa del video</div>
+          </div>
+
+          <div id="vTimelineMount" class="vtimeline-mount hidden"></div>
+
+          <div id="vAudioSourceWrap" class="audio-source-box hidden">
+            <div class="audio-source-header">
+              <span class="audio-source-title">Fuente de audio</span>
+              <span class="muted" id="vAudioSourceHint">Usa el sonido original, graba tu voz o sube un audio</span>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Fuente de audio">
+              <button type="button" class="seg-btn is-active" data-audio-mode="original" aria-pressed="true">Audio del video</button>
+              <button type="button" class="seg-btn" data-audio-mode="record" aria-pressed="false">
+                <span class="seg-lock hidden" id="lockIconRecord" aria-hidden="true">🔒</span>
+                <span>Grabar mi voz</span>
+              </button>
+              <button type="button" class="seg-btn" data-audio-mode="upload" aria-pressed="false">
+                <span class="seg-lock hidden" id="lockIconUpload" aria-hidden="true">🔒</span>
+                <span>Subir audio</span>
+              </button>
+            </div>
+
+            <div id="vFeatureLockPanel" class="feature-lock-panel hidden">
+              <div class="feature-lock-head">
+                <span class="feature-lock-badge">🔒 Cerrada</span>
+                <strong id="vFeatureLockTitle">Función bloqueada</strong>
+              </div>
+              <p class="muted" id="vFeatureLockDesc">Ingresa el código de desbloqueo para activar esta función permanentemente.</p>
+              <div class="feature-lock-row">
+                <input type="text" id="vFeatureLockInput" placeholder="Ingresa el código" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                <button type="button" class="btn-primary btn-sm" id="btnUnlockFeature">Desbloquear</button>
+              </div>
+              <div id="vFeatureLockErr" class="feature-lock-err hidden" role="alert"></div>
+            </div>
+
+            <div id="vVoicePanel" class="audio-subpanel hidden">
+              <div class="voice-recorder-row">
+                <button type="button" class="btn-secondary btn-sm" id="btnVoiceRecord">
+                  <span class="rec-dot" id="vVoiceDot" aria-hidden="true"></span>
+                  <span id="vVoiceRecordLabel">Grabar mi voz</span>
+                </button>
+                <span class="pill" id="vVoiceTimer">0.0s / 20.0s</span>
+                <span class="muted" id="vVoiceStatus"></span>
+              </div>
+
+              <label class="checkbox-row" style="margin: 10px 0 6px;">
+                <input type="checkbox" id="vVoiceSyncVideo" checked />
+                <span>Ver video en silencio mientras grabo</span>
+              </label>
+
+              <audio id="vVoicePlayer" controls preload="auto" class="full-audio hidden"></audio>
+
+              <div id="vVoiceActions" class="actions-inline hidden">
+                <button type="button" class="btn-secondary btn-sm" id="btnVoicePreviewWithVideo">Previsualizar con video</button>
+                <button type="button" class="btn-ghost btn-sm" id="btnVoiceClear">Borrar</button>
+              </div>
+            </div>
+
+            <div id="vUploadAudioPanel" class="audio-subpanel hidden">
+              <label class="dropzone compact" id="vAudDropzone">
+                <input type="file" id="vAudFileInput" accept="audio/*" hidden />
+                <span class="dz-title">Seleccionar audio</span>
+                <span class="dz-sub">MP3, M4A, WAV, OGG o OPUS</span>
+              </label>
+              <div id="vAudFileMeta" class="file-meta hidden"></div>
+              <audio id="vAudPlayer" controls preload="auto" class="full-audio hidden"></audio>
+
+              <div id="vAudTrimBox" class="audio-trim-box hidden">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="vAudStartRange">Inicio audio: <strong id="vAudStartVal">0.0</strong>s</label>
+                    <input type="range" id="vAudStartRange" min="0" max="20" step="0.1" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="vAudDurRange">Duración (máx <span id="vAudMaxDurLabel">20.0</span>s): <strong id="vAudDurVal">5.0</strong>s</label>
+                    <input type="range" id="vAudDurRange" min="0.3" max="20" step="0.1" value="5" />
+                    <div class="actions-inline">
+                      <button type="button" class="btn-ghost btn-sm btn-preset-vaud" data-dur="5">5s</button>
+                      <button type="button" class="btn-ghost btn-sm btn-preset-vaud" data-dur="10">10s</button>
+                      <button type="button" class="btn-ghost btn-sm btn-preset-vaud" data-dur="15">15s</button>
+                      <button type="button" class="btn-ghost btn-sm btn-preset-vaud" data-dur="20">20s</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="actions-inline">
+                  <button type="button" class="btn-secondary btn-sm" id="btnUploadPreviewWithVideo">Previsualizar con video</button>
+                  <button type="button" class="btn-ghost btn-sm" id="btnUploadClear">Quitar audio</button>
+                  <span class="pill" id="vAudWindowLabel">0.0s → 5.0s</span>
+                </div>
+              </div>
+            </div>
+
+            <label id="vCustomLoopRow" class="checkbox-row hidden" style="margin: 10px 0 2px;">
+              <input type="checkbox" id="vLoopVisual" checked />
+              <span>Repetir video en bucle si el audio dura más</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Opciones</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="vName">Nombre del sticker</label>
+              <input type="text" id="vName" placeholder="Ej: Libros que lees tú" value="sticker_video" maxlength="64" />
+            </div>
+            <div class="field">
+              <label for="vDescription">Descripción (sale en el sticker)</label>
+              <input type="text" id="vDescription" placeholder="Opcional (ej: Mi frase o firma)" maxlength="64" />
+            </div>
+            <div class="field">
+              <label for="vPackName">Carpeta (solo en la app)</label>
+              <input type="text" id="vPackName" placeholder="Ej: Gatos, Perros, Memes..." value="Mis Stickers" maxlength="32" />
+              <div id="vFolderChips" class="folder-chips" aria-label="Carpetas existentes"></div>
+            </div>
+            <div class="field">
+              <label for="vFitMode">Encuadre (512×512)</label>
+              <select id="vFitMode">
+                <option value="cover">Centrado</option>
+                <option value="contain_blur">Fondo difuminado</option>
+                <option value="contain_black">Bordes negros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vVolDb">Volumen: <strong id="vVolDbVal">0</strong> dB</label>
+              <input type="range" id="vVolDb" min="-12" max="12" step="1" value="0" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="vNormalize" checked />
+            <span>Normalizar audio</span>
+          </label>
+
+          <button type="button" class="btn-primary btn-lg" id="btnGenerateVideo" disabled>
+            Generar sticker
+          </button>
+
+          <div id="vResultBox" class="result-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MIS CREACIONES (ORGANIZADAS EN CARPETAS) -->
+    <section id="tab-outputs" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Mis creaciones</h2>
+            <p class="muted" id="mPackInfo">Stickers organizados en carpetas.</p>
+          </div>
+          <div class="actions-inline" style="margin-top:0;">
+            <button type="button" class="btn-secondary btn-sm" id="btnNewFolder">+ Carpeta</button>
+            <button type="button" class="btn-secondary btn-sm" id="btnRefreshOutputs">Actualizar</button>
+          </div>
+        </div>
+
+        <div id="foldersBar" class="folders-bar" role="tablist" aria-label="Carpetas de stickers"></div>
+
+        <div id="folderActionsBar" class="folder-actions-bar hidden">
+          <div class="folder-actions-info">
+            <strong id="activeFolderTitle">Carpeta</strong>
+            <span class="muted" id="activeFolderSub"></span>
+          </div>
+          <div class="actions-inline" style="margin-top:0;">
+            <button type="button" class="btn-secondary btn-sm" id="btnRenameFolder">Renombrar</button>
+            <button type="button" class="btn-danger btn-sm" id="btnDeleteFolder">Eliminar carpeta</button>
+          </div>
+        </div>
+
+        <div id="outputsGrid" class="outputs-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WHATSAPP EMBEBIDO EN EL TELÉFONO -->
+    <section id="tab-wa" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Vincular WhatsApp en el teléfono</h2>
+          <p class="muted">Funciona 100% dentro de tu celular sin PC. Vincula 1 vez con tu número (código de 8 dígitos) para enviar stickers con audio directo a tu chat personal.</p>
+
+          <div class="wa-connect-row" style="margin-top: 14px;">
+            <div class="field" style="margin-bottom: 0; flex: 1 1 auto;">
+              <label for="waPhoneNumber">Tu número de WhatsApp (Perú +51 ya listo)</label>
+              <div class="phone-input-group">
+                <span class="phone-plus" aria-hidden="true">+</span>
+                <input
+                  type="text"
+                  id="waCountryCode"
+                  class="phone-cc-input"
+                  value="51"
+                  inputmode="numeric"
+                  maxlength="4"
+                  aria-label="Código de país"
+                />
+                <span class="phone-sep" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  id="waPhoneNumber"
+                  class="phone-num-input"
+                  placeholder="987 654 321"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                />
+              </div>
+            </div>
+            <button type="button" class="btn-primary wa-code-btn" id="btnWaConnectCode">Pedir código</button>
+          </div>
+
+          <div class="actions-inline" style="margin-top: 8px;">
+            <button type="button" class="btn-primary btn-sm hidden" id="btnWaReconnect">Reconectar sesión</button>
+            <button type="button" class="btn-secondary btn-sm" id="btnWaConnectQr">Conectar con QR</button>
+            <button type="button" class="btn-ghost btn-sm" id="btnWaDisconnect">Desconectar</button>
+            <button type="button" class="btn-danger btn-sm" id="btnWaLogout">Cerrar sesión</button>
+          </div>
+
+          <div id="waErrorBox" class="wa-error-box hidden" role="alert"></div>
+          <div id="waAuthBox" class="qr-box hidden"></div>
+          <div id="waConnectedInfo" class="info-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>Envío directo</h2>
+          <div class="info-box" style="margin-top: 0;">
+            <strong>Se enviará a tu chat personal</strong>
+            <p>Cada sticker con audio se envía únicamente a tu propio chat («Tú») en WhatsApp. Desde ahí solo tócalo y elige <i>Añadir a favoritos</i>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="folderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div class="modal-card">
+      <h3 id="folderModalTitle">Nueva carpeta</h3>
+      <p id="folderModalDesc" class="muted"></p>
+      <div class="field hidden" id="folderModalInputWrap" style="margin-top:12px;">
+        <label for="folderModalInput">Nombre de la carpeta</label>
+        <input type="text" id="folderModalInput" placeholder="Ej: Gatos, Perros, Memes" maxlength="32" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost btn-sm" id="folderModalCancel">Cancelar</button>
+        <button type="button" class="btn-primary btn-sm" id="folderModalConfirm">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="busyOverlay" class="busy-overlay hidden" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="busyTitle">
+    <div class="busy-card">
+      <div class="busy-spinner" aria-hidden="true"></div>
+      <h3 id="busyTitle">Procesando...</h3>
+      <p id="busyStep" class="muted">Preparando archivos...</p>
+      <div class="busy-bar" aria-hidden="true">
+        <div class="busy-bar-fill"></div>
+      </div>
+      <div class="busy-meta">
+        <span id="busyTimer" class="pill">0s</span>
+        <span id="busyHint" class="muted">No cierres la app mientras termina.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+  <script src="/mobile-bridge.js"></script>
+</body>
+</html>
